@@ -40,6 +40,20 @@ jobs:
         id: version
         run: node -e 'console.log("VERSION=v" + require("./package.json").version)' >> "$GITHUB_OUTPUT"
 
+      - name: Choose image tag
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ steps.image.outputs.NAME }}
+        run: |
+          day=$(TZ=Asia/Seoul date +%Y.%m.%d)
+          published=$(curl -fsS --max-time 30 \
+            -H "Authorization: Bearer $(printf %s "$GH_TOKEN" | base64 -w0)" \
+            "https://$REGISTRY/v2/$NAME/tags/list?n=1000")
+          today=$(jq --arg day "$day" '[.tags[] | select(. == $day or startswith($day + "-"))] | length' <<< "$published")
+          if [ "$today" -eq 0 ]; then tag=$day; else tag=$day-$today; fi
+          echo "TAG=$tag" >> "$GITHUB_OUTPUT"
+
       - name: Build and push
         id: build
         uses: docker/build-push-action@v6
@@ -49,6 +63,7 @@ jobs:
           push: true
           platforms: linux/amd64,linux/arm64
           tags: |
+            ${{ env.REGISTRY }}/${{ steps.image.outputs.NAME }}:${{ steps.tag.outputs.TAG }}
             ${{ env.REGISTRY }}/${{ steps.image.outputs.NAME }}:${{ steps.version.outputs.VERSION }}
             ${{ env.REGISTRY }}/${{ steps.image.outputs.NAME }}:latest
           cache-from: type=gha
@@ -57,7 +72,7 @@ jobs:
       - name: Request deployment
         env:
           GH_TOKEN: ${{ github.token }}
-          IMAGE: ${{ env.REGISTRY }}/${{ steps.image.outputs.NAME }}:${{ steps.version.outputs.VERSION }}@${{ steps.build.outputs.digest }}
+          IMAGE: ${{ env.REGISTRY }}/${{ steps.image.outputs.NAME }}:${{ steps.tag.outputs.TAG }}@${{ steps.build.outputs.digest }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/dispatches" \
             -f event_type=image-pushed \
