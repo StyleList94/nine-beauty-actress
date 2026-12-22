@@ -25,11 +25,12 @@ import {
   TableCell,
 } from 'lib/components/table';
 import { Button } from 'lib/components/button';
+
 import useDataTable, {
   type DataTableInstance as TanstackTable,
   type DataTableColumnDef as ColumnDef,
   type DataTableFeatures,
-} from 'lib/hooks/use-data-table';
+} from '../../hooks/use-data-table';
 
 import * as styles from './style.css';
 

@@ -11,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
   type DialogProps,
-} from 'lib/components/dialog';
+} from '../dialog';
 
 import * as styles from './style.css';
 

@@ -2,7 +2,7 @@ import type { CurveType } from './types';
 
 import { curveMonotoneX, curveLinear, curveStep } from '@visx/curve';
 
-export function getCurveFactory(curve: CurveType) {
+export function getCurveFactory(curve: CurveType): typeof curveMonotoneX {
   switch (curve) {
     case 'linear':
       return curveLinear;
