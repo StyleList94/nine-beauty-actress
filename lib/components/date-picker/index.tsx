@@ -15,7 +15,6 @@ import { CalendarIcon, Clock2Icon, XIcon } from 'lucide-react';
 import { cn } from 'lib/core/utils';
 
 import { Button } from 'lib/components/button';
-import { Calendar, type CalendarProps } from 'lib/components/calendar';
 import {
   Popover,
   PopoverContent,
@@ -23,6 +22,8 @@ import {
 } from 'lib/components/popover';
 import { TextInput } from 'lib/components/text-input';
 import { useFormControlInputProps } from 'lib/components/form-control/context';
+
+import { Calendar, type CalendarProps } from '../calendar';
 
 import * as styles from './style.css';
 

@@ -1,4 +1,4 @@
-import type { FormControlValidationState } from 'lib/components/form-control/context';
+import type { FormControlValidationState } from '../form-control/context';
 
 import {
   Children,
