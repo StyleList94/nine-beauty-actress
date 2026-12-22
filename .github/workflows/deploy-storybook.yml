@@ -1,9 +1,12 @@
-name: Deploy Storybook to Coolify
+name: Deploy Storybook
 
 on:
   release:
     types: [published]
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
 
 env:
   REGISTRY: ghcr.io
@@ -12,7 +15,7 @@ jobs:
   build-and-push:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       packages: write
 
     steps:
@@ -37,7 +40,22 @@ jobs:
         id: version
         run: node -e 'console.log("VERSION=v" + require("./package.json").version)' >> "$GITHUB_OUTPUT"
 
+      - name: Choose image tag
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ steps.image.outputs.NAME }}
+        run: |
+          day=$(TZ=Asia/Seoul date +%Y.%m.%d)
+          published=$(curl -fsS --max-time 30 \
+            -H "Authorization: Bearer $(printf %s "$GH_TOKEN" | base64 -w0)" \
+            "https://$REGISTRY/v2/$NAME/tags/list?n=1000")
+          today=$(jq --arg day "$day" '[.tags[] | select(. == $day or startswith($day + "-"))] | length' <<< "$published")
+          if [ "$today" -eq 0 ]; then tag=$day; else tag=$day-$today; fi
+          echo "TAG=$tag" >> "$GITHUB_OUTPUT"
+
       - name: Build and push
+        id: build
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -45,17 +63,19 @@ jobs:
           push: true
           platforms: linux/amd64,linux/arm64
           tags: |
+            ${{ env.REGISTRY }}/${{ steps.image.outputs.NAME }}:${{ steps.tag.outputs.TAG }}
             ${{ env.REGISTRY }}/${{ steps.image.outputs.NAME }}:${{ steps.version.outputs.VERSION }}
             ${{ env.REGISTRY }}/${{ steps.image.outputs.NAME }}:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Trigger Coolify Deployment
+      - name: Request deployment
         env:
-          COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK }}
-          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ env.REGISTRY }}/${{ steps.image.outputs.NAME }}:${{ steps.tag.outputs.TAG }}@${{ steps.build.outputs.digest }}
         run: |
-          if [ -n "$COOLIFY_WEBHOOK" ] && [ -n "$COOLIFY_TOKEN" ]; then
-            curl --request GET "$COOLIFY_WEBHOOK" \
-              --header "Authorization: Bearer $COOLIFY_TOKEN"
-          fi
+          gh api "repos/$GITHUB_REPOSITORY/dispatches" \
+            -f event_type=image-pushed \
+            -f "client_payload[app]=nine" \
+            -f "client_payload[image]=$IMAGE" \
+            -f "client_payload[commit]=$GITHUB_SHA"

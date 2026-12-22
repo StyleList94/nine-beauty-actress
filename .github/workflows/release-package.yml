@@ -13,7 +13,7 @@ jobs:
         with:
           version: 12
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright install chromium
       - run: pnpm run test
 
   publish-gpr:
