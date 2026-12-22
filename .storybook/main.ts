@@ -18,10 +18,6 @@ const config: StorybookConfig = {
 
   staticDirs: ['../public'],
 
-  typescript: {
-    reactDocgen: 'react-docgen',
-  },
-
   async viteFinal(viteConfig) {
     const { mergeConfig, defineConfig } = await import('vite');
     const { default: tailwindcss } = await import('@tailwindcss/vite');
@@ -33,5 +29,16 @@ const config: StorybookConfig = {
       }),
     );
   },
+  storySorts: [
+    {
+      order: [
+        'Introduce',
+        'UI',
+        ['Layout', ['Header', 'MainContainer', 'Footer']],
+        'Utility',
+        '*',
+      ],
+    },
+  ],
 };
 export default config;

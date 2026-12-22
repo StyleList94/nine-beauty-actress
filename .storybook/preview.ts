@@ -15,17 +15,6 @@ const preview: Preview = {
     backgrounds: {
       disabled: true,
     },
-    options: {
-      storySort: {
-        order: [
-          'Introduce',
-          'UI',
-          ['Layout', ['Header', 'MainContainer', 'Footer']],
-          'Utility',
-          '*',
-        ],
-      },
-    },
   },
   decorators: [
     withThemeByClassName({

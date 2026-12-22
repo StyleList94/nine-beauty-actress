@@ -91,6 +91,16 @@ const meta: Meta<typeof Button> = {
   },
   parameters: {
     layout: 'centered',
+    controls: {
+      include: [
+        'variant',
+        'size',
+        'disabled',
+        'disableRipple',
+        'asChild',
+        'children',
+      ],
+    },
     docs: {
       description: {
         component: '모든 UI가 결국 여기서 시작된다',
