@@ -139,6 +139,7 @@ export default defineConfig({
         /^react/,
         /^motion/,
         /^@radix-ui/,
+        /^@tanstack/,
         /^@vanilla-extract/,
         /^lucide-react/,
         'clsx',
