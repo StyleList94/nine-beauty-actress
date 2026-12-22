@@ -9,3 +9,5 @@ overrides:
   # Patched majors retain the globSync/minimatch APIs used by these dev tools.
   'glob@^13': ^14.0.2
   'minimatch@^10': ^11.0.1
+minimumReleaseAgeExclude:
+  - '@stylelish/*'

@@ -3,7 +3,7 @@
 FROM --platform=$BUILDPLATFORM node:26-alpine AS builder
 
 # Node.js 26 images do not include corepack
-RUN npm install -g corepack && corepack enable && corepack prepare pnpm@12.18.0 --activate
+RUN npm install -g corepack && corepack enable && corepack prepare pnpm@12.23.0 --activate
 
 WORKDIR /app
 
